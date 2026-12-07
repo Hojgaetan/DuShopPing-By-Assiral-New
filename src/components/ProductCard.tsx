@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Phone, Star, BadgeCheck, MapPin, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ProduitUI } from '../types';
@@ -23,14 +23,9 @@ export default function ProductCard({
   onCallSeller,
   onChatSeller
 }: ProductCardProps) {
-  const navigate = useNavigate();
   
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('fr-FR').format(price) + ' FCFA';
-  };
-
-  const handleCardClick = () => {
-    navigate(`/product/${product.id}`);
   };
 
   if (variant === 'detailed') {
@@ -38,13 +33,12 @@ export default function ProductCard({
     return (
       <motion.div
         whileHover={{ y: -6, transition: { duration: 0.15 } }}
-        onClick={handleCardClick}
         className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col h-full relative cursor-pointer"
         id={`product-card-${product.id}`}
       >
         {/* Sponsor Tag */}
         {product.isSponsorised && (
-          <div className="absolute top-3 left-3 z-10">
+          <div className="pointer-events-none absolute top-3 left-3 z-10">
             <span className={`text-[9px] font-bold tracking-widest px-2.5 py-1 rounded-md shadow-xs ${
               product.sponsorisedTag === 'ELITE'
                 ? 'bg-amber-500 text-white border border-amber-400'
@@ -71,18 +65,15 @@ export default function ProductCard({
           <div>
             {/* Seller profile Bar */}
             <div className="flex items-center justify-between gap-2 mb-2 text-xs">
-              <div 
-                className="flex items-center gap-1 font-semibold text-slate-800 hover:text-emerald-750 hover:underline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/seller/${encodeURIComponent(product.boutique_id || product.nom_boutique)}`);
-                }}
+              <Link
+                to={`/seller/${encodeURIComponent(product.boutique_id || product.nom_boutique)}`}
+                className="relative z-10 flex items-center gap-1 font-semibold text-slate-800 hover:text-emerald-750 hover:underline"
               >
                 <span className="truncate max-w-[120px]">{product.nom_boutique}</span>
                 {product.hasBadge && (
                   <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" title="Vendeur Vérifié" />
                 )}
-              </div>
+              </Link>
               
               {product.rating && (
                 <div className="flex items-center gap-0.5 text-amber-500 font-bold shrink-0">
@@ -97,7 +88,9 @@ export default function ProductCard({
 
             {/* Product Title */}
             <h3 className="font-display font-medium text-slate-900 text-sm sm:text-base line-clamp-1 mb-1">
-              {product.titre}
+              <Link to={`/product/${encodeURIComponent(product.id)}`} className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-brand">
+                {product.titre}
+              </Link>
             </h3>
 
             {/* Location (if any) */}
@@ -116,7 +109,7 @@ export default function ProductCard({
             </div>
 
             {/* Action Buttons as requested */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="relative z-10 grid grid-cols-2 gap-2">
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 onClick={(e) => {
@@ -153,7 +146,6 @@ export default function ProductCard({
     return (
       <motion.div
         whileHover={{ y: -5, transition: { duration: 0.15 } }}
-        onClick={handleCardClick}
         className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col h-full relative cursor-pointer"
         id={`product-card-pop-${product.id}`}
       >
@@ -167,15 +159,12 @@ export default function ProductCard({
             className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-300"
           /> : <div className="w-full h-full flex items-center justify-center text-slate-300"><ImageIcon className="w-7 h-7" /></div>}
           {/* Subtle watermark in image to hint at original design feel but kept extremely readable */}
-          <div 
+          <Link
+            to={`/seller/${encodeURIComponent(product.boutique_id || product.nom_boutique)}`}
             className="absolute bottom-2 left-2 bg-black/40 hover:bg-black/65 backdrop-blur-xs px-2 py-0.5 rounded text-[10px] text-white font-semibold z-10"
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate(`/seller/${encodeURIComponent(product.boutique_id || product.nom_boutique)}`);
-            }}
           >
             {product.nom_boutique}
-          </div>
+          </Link>
         </div>
 
         {/* Body */}
@@ -187,7 +176,9 @@ export default function ProductCard({
             </p>
             {/* Title */}
             <h4 className="text-slate-800 font-display font-semibold text-xs sm:text-sm leading-tight line-clamp-1">
-              {product.titre}
+              <Link to={`/product/${encodeURIComponent(product.id)}`} className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-brand">
+                {product.titre}
+              </Link>
             </h4>
           </div>
 
@@ -196,7 +187,7 @@ export default function ProductCard({
             <span className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
               {formatPrice(product.prix)}
             </span>
-            <div className="flex items-center gap-1 text-slate-400">
+            <div className="relative z-10 flex items-center gap-1 text-slate-400">
               <button
                 onClick={(e) => {
                   e.stopPropagation();

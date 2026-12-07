@@ -1,7 +1,15 @@
+import { usePageMetadata } from '../lib/usePageMetadata';
 import { Link } from 'react-router-dom';
 import { customerServiceDisplay, customerServiceUrl, customerCallDisplay, customerCallUrl, companyName, companyAddress } from '../lib/contact';
 
 export default function Legal({ privacy = false }: { privacy?: boolean }) {
+  usePageMetadata({
+    title: (privacy ? 'Politique de confidentialité' : 'Mentions légales') + ' | DuShopPing',
+    description: privacy
+      ? 'Consultez la politique de confidentialité de DuShopPing, les données utilisées et les modalités de contact pour vos demandes.'
+      : 'Retrouvez les mentions légales de DuShopPing, les informations sur son éditeur et les coordonnées du service client.',
+    path: privacy ? '/politique-confidentialite' : '/mentions-legales',
+  });
   return <article className="max-w-3xl mx-auto bg-white border border-slate-100 rounded-3xl p-6 sm:p-10 space-y-6 text-slate-600 leading-relaxed">
     <Link to="/" className="text-brand font-bold">Retour à l’accueil</Link>
     <h1 className="text-3xl font-extrabold text-slate-900">{privacy ? 'Politique de confidentialité' : 'Mentions légales'}</h1>

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { usePageMetadata } from '../lib/usePageMetadata';
 import React, { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, HelpCircle } from 'lucide-react';
@@ -28,6 +29,12 @@ export default function CategoryPage({
   }, [categoryName]);
 
   const categoryDecoded = categoryName ? decodeURIComponent(categoryName) : 'Tous';
+
+  usePageMetadata({
+    title: categoryDecoded + ' | DuShopPing',
+    description: 'Découvrez les annonces de la catégorie ' + categoryDecoded + ' sur DuShopPing. Consultez les produits et contactez directement leurs vendeurs.',
+    path: '/category/' + encodeURIComponent(categoryDecoded),
+  });
 
   // Filter products by category
   const filteredProducts = customProducts.filter(p =>

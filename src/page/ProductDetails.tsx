@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { usePageMetadata } from '../lib/usePageMetadata';
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -34,7 +35,7 @@ export default function ProductDetails({
   const [loadedProduct, setLoadedProduct] = useState<ProduitUI | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(!cachedProduct);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const product = cachedProduct || loadedProduct;
+  const product = cachedProduct || (loadedProduct?.id === id ? loadedProduct : null);
 
   useEffect(() => {
     setSelectedImageIndex(0);
@@ -67,6 +68,15 @@ export default function ProductDetails({
   useEffect(() => {
     if (product?.id && product.id.length === 36) void incrementProductViews(product.id);
   }, [product?.id]);
+
+  usePageMetadata({
+    title: product ? product.titre + ' | DuShopPing' : loadingProduct ? 'Article | DuShopPing' : 'Produit introuvable | DuShopPing',
+    description: product
+      ? product.titre + ' — ' + Number(product.prix).toLocaleString('fr-FR') + ' FCFA. ' + (product.description || 'Contactez ' + product.nom_boutique + ' sur DuShopPing pour en savoir plus.')
+      : 'Consultez les annonces et les produits disponibles sur DuShopPing.',
+    path: product ? '/product/' + encodeURIComponent(product.id) : undefined,
+    noindex: !loadingProduct && !product,
+  });
 
   if (loadingProduct) {
     return (

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { usePageMetadata } from '../lib/usePageMetadata';
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
@@ -29,6 +30,12 @@ export default function Home({
   onCallSeller,
   onChatSeller
 }: HomeProps) {
+  usePageMetadata({
+    title: 'DuShopPing | Produits et boutiques au Cameroun',
+    description: 'Découvrez les produits de vendeurs et de boutiques au Cameroun sur DuShopPing. Consultez les annonces et contactez directement les vendeurs.',
+    path: '/',
+  });
+
   // Carousel pagination states
   const [featuredPage, setFeaturedPage] = useState(0);
   const [popularPage, setPopularPage] = useState(0);

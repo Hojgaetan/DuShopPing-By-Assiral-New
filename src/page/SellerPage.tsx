@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { usePageMetadata } from '../lib/usePageMetadata';
 import React, { useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -33,18 +34,31 @@ export default function SellerPage({
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as any });
     
+    let active = true;
+    setBoutique(null);
     setLoading(true);
     setLoadError('');
     fetchPublicStorefront(storeReference).then(found => {
+      if (!active) return;
       setBoutique(found);
       if (found) void incrementBoutiqueVues(found.id);
-    }).catch(() => setLoadError('Impossible de charger cette boutique.'))
-      .finally(() => setLoading(false));
+    }).catch(() => { if (active) setLoadError('Impossible de charger cette boutique.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [storeReference]);
 
   const sellerProducts = boutique
     ? customProducts.filter(product => product.boutique_id === boutique.id)
     : [];
+
+  usePageMetadata({
+    title: boutique ? boutique.nom + ' | Boutique DuShopPing' : loading ? 'Boutique | DuShopPing' : 'Boutique introuvable | DuShopPing',
+    description: boutique
+      ? 'Découvrez ' + boutique.nom + (boutique.localisation ? ' à ' + boutique.localisation : '') + ' sur DuShopPing. ' + (boutique.description || 'Consultez ses produits et contactez directement le vendeur.')
+      : 'Découvrez les boutiques et leurs produits sur DuShopPing.',
+    path: boutique ? '/seller/' + encodeURIComponent(boutique.id) : undefined,
+    noindex: !loading && (!boutique || Boolean(loadError)),
+  });
 
   if (loading) return <div className="py-20 text-center text-slate-500"><Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-600" />Chargement de la boutique...</div>;
   if (loadError || !boutique) return <div className="max-w-xl mx-auto py-16 text-center"><AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" /><h2 className="text-2xl font-extrabold text-slate-900">Boutique introuvable</h2><p className="text-slate-500 mt-2">{loadError || "Cette boutique n’existe pas ou n’est pas encore approuvée."}</p><Link to="/" className="inline-block mt-6 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold">Retour à l’accueil</Link></div>;
